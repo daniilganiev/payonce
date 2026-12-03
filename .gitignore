@@ -495,3 +495,5 @@ $RECYCLE.BIN/
 
 # Raw phone screenshots: the README uses the compressed docs/bot-*.jpg
 /Screen*.PNG
+/logo.PNG
+/social-preview.jpg
