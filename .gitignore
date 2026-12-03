@@ -492,3 +492,6 @@ $RECYCLE.BIN/
 
 # Cloudflare CLI cache (account details)
 .wrangler/
+
+# Raw phone screenshots: the README uses the compressed docs/bot-*.jpg
+/Screen*.PNG

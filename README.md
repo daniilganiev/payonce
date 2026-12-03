@@ -12,7 +12,12 @@ fork it, change `appsettings.json`, run your own bot. Your customers' data stays
 The demo bot sells an imaginary course “Blender from zero” in **test mode**: payments are simulated, no money moves.
 It runs in Yandex Cloud Serverless Containers behind a Cloudflare relay, within free tiers — see [Deployment](docs/deployment.md).
 
-![Seller dashboard](docs/dashboard.png)
+<table>
+<tr>
+<td width="50%" align="center"><img src="docs/bot-buyer.jpg" width="100%" alt="Buyer: product card"><br><sub>Buyer: product card</sub></td>
+<td width="50%" align="center"><img src="docs/bot-seller.jpg" width="100%" alt="Seller: sales summary"><br><sub>Seller: sales summary</sub></td>
+</tr>
+</table>
 
 ## What it does
 
@@ -31,7 +36,9 @@ It runs in Yandex Cloud Serverless Containers behind a Cloudflare relay, within 
 - **Reminders** to a segment: a template or your own text → a preview exactly as people will see it → confirmation.
 - **AI funnel review**: the code finds the step that loses the most people; the model explains it and suggests what to do.
 
-There is also a web dashboard at `http://localhost:5080` with the same numbers.
+There is also a web dashboard at `http://localhost:5080` with the same numbers (off on public hosts, it has no login).
+
+![Web dashboard](docs/dashboard.png)
 
 ![Revenue chart sent by the bot](docs/revenue-chart.png)
 
