@@ -1,0 +1,7 @@
+name = "payonce-relay"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# APP_URL (the app's public address) and RELAY_SECRET are set as secrets:
+#   npx wrangler secret put APP_URL
+#   npx wrangler secret put RELAY_SECRET

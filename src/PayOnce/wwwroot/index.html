@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Продажи — магазин в Telegram</title>
+<style>
+  :root {
+    --ink: #1d2630; --muted: #6b7480; --line: #e3e6ea; --surface: #ffffff; --page: #f4f5f7;
+    --accent: #2b6b62; --accent-soft: #d7e8e5; --bad: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--page); }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .badge { display: inline-block; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 2px 6px; margin-left: 8px; vertical-align: middle; }
+  .periods { display: flex; gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
+  .periods button { border: 0; background: none; padding: 6px 12px; border-radius: 6px; font: inherit; font-size: 13px; color: var(--muted); cursor: pointer; }
+  .periods button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 12px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .tile .label { color: var(--muted); font-size: 13px; }
+  .tile .value { font-size: 26px; font-weight: 650; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .note { color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .tile.hero { border-color: var(--accent); }
+  .tile.hero .value { color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  h2 { font-size: 15px; margin: 0 0 12px; }
+  h2 small { color: var(--muted); font-weight: 400; }
+  .hbar { display: grid; grid-template-columns: 170px 1fr 92px; align-items: center; gap: 10px; margin: 8px 0; font-size: 13px; }
+  .hbar .track { height: 14px; background: var(--page); border-radius: 4px; }
+  .hbar .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; min-width: 2px; }
+  .hbar .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hbar .num span { color: var(--muted); }
+  .leak { color: var(--bad); font-size: 13px; margin-top: 10px; }
+  .chart { position: relative; height: 180px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid var(--line); }
+  .chart .col { flex: 1; height: 100%; display: flex; align-items: flex-end; cursor: default; }
+  .chart .col div { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 1px; }
+  .chart .col:hover div { background: #1f544d; }
+  .axis { display: flex; justify-content: space-between; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  #tip { position: fixed; pointer-events: none; background: var(--ink); color: #fff; font-size: 12px; padding: 6px 8px; border-radius: 6px; display: none; white-space: nowrap; z-index: 10; }
+  .ai { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .ai button { border: 0; background: var(--accent); color: #fff; font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+  .ai button:disabled { opacity: .6; cursor: wait; }
+  #ai-text { white-space: pre-wrap; margin-top: 12px; color: var(--ink); }
+  #ai-text:empty { display: none; }
+  footer { color: var(--muted); font-size: 12px; margin-top: 18px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1><span id="product">Продажи</span> <span class="badge" id="test-badge" hidden>тестовый режим</span></h1>
+      <div class="sub" id="period-note">Загрузка…</div>
+    </div>
+    <div class="periods" role="group" aria-label="Период">
+      <button data-days="7">7 дней</button>
+      <button data-days="30" aria-pressed="true">30 дней</button>
+      <button data-days="90">90 дней</button>
+    </div>
+  </header>
+
+  <section class="tiles">
+    <div class="card tile"><div class="label">Выручка</div><div class="value" id="revenue">—</div><div class="note" id="payments"></div></div>
+    <div class="card tile hero"><div class="label">Спасено после отказа</div><div class="value" id="recovered">—</div><div class="note" id="recovered-note"></div></div>
+    <div class="card tile"><div class="label">Конверсия в оплату</div><div class="value" id="conversion">—</div><div class="note">от открывших бота</div></div>
+    <div class="card tile"><div class="label">Успешных платежей</div><div class="value" id="success">—</div><div class="note" id="dupes"></div></div>
+  </section>
+
+  <section class="grid">
+    <div class="card">
+      <h2>Воронка <small>люди, не клики</small></h2>
+      <div id="funnel"></div>
+      <div class="leak" id="leak"></div>
+    </div>
+    <div class="card">
+      <h2>Почему не проходят оплаты</h2>
+      <div id="reasons"></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-bottom:12px">
+    <h2>Выручка по дням</h2>
+    <div class="chart" id="daily" role="img" aria-label="Выручка по дням"></div>
+    <div class="axis"><span id="axis-from"></span><span id="axis-to"></span></div>
+    <table class="sr" id="daily-table"></table>
+  </section>
+
+  <section class="card">
+    <div class="ai">
+      <div><h2 style="margin:0">AI-разбор воронки</h2><div class="sub">Модель получает только сводные цифры, без данных покупателей</div></div>
+      <button id="ai-btn">Разобрать</button>
+    </div>
+    <div id="ai-text"></div>
+  </section>
+
+  <footer>PayOnce · ASP.NET Core · EF Core · Telegram Bot API</footer>
+</main>
+<div id="tip"></div>
+
+<script>
+const rub = k => (k / 100).toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ₽';
+const pct = v => v == null ? '—' : (v * 100).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
+const $ = id => document.getElementById(id);
+const tip = $('tip');
+let days = 30;
+
+function el(tag, attrs = {}, children = []) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'text' ? e.textContent = v : e.setAttribute(k, v);
+  for (const c of children) e.append(c);
+  return e;
+}
+
+function showTip(e, text) { tip.textContent = text; tip.style.display = 'block'; tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY - 34) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+function hbars(container, rows) {
+  const max = Math.max(1, ...rows.map(r => r.value));
+  container.replaceChildren(...rows.map(r => {
+    const fill = el('div', { class: 'fill' }); fill.style.width = (r.value / max * 100) + '%';
+    const num = el('div', { class: 'num' }, [r.value.toLocaleString('ru-RU')]);
+    if (r.extra) num.append(' ', el('span', { text: r.extra }));
+    return el('div', { class: 'hbar' }, [el('div', { text: r.label }), el('div', { class: 'track' }, [fill]), num]);
+  }));
+}
+
+async function load() {
+  const s = await (await fetch(`/api/analytics?days=${days}`)).json();
+  const from = new Date(s.from).toLocaleDateString('ru-RU'), to = new Date(s.to).toLocaleDateString('ru-RU');
+  $('period-note').textContent = `${from} — ${to}`;
+
+  $('revenue').textContent = rub(s.revenueKopecks);
+  $('payments').textContent = `${s.payments} оплат`;
+  $('recovered').textContent = rub(s.recoveredRevenueKopecks);
+  $('recovered-note').textContent = s.revenueKopecks ? `${s.recoveredPayments} чел. оплатили со 2-й попытки · ${pct(s.recoveredRevenueKopecks / s.revenueKopecks)} выручки` : '';
+  const started = s.funnel[0].users, paid = s.funnel[s.funnel.length - 1].users;
+  $('conversion').textContent = started ? pct(paid / started) : '—';
+  $('success').textContent = pct(s.paymentSuccessRate);
+  $('dupes').textContent = `отсечено дублей: ${s.duplicatesBlocked}`;
+
+  hbars($('funnel'), s.funnel.map(f => ({ label: f.title, value: f.users, extra: f.conversionFromPrevious == null ? '' : pct(f.conversionFromPrevious) })));
+  const steps = s.funnel.slice(1).filter(f => f.conversionFromPrevious != null);
+  const worst = steps.reduce((a, b) => (b.conversionFromPrevious < a.conversionFromPrevious ? b : a), steps[0]);
+  $('leak').textContent = worst ? `Больше всего теряем на шаге: ${worst.title} — доходят ${pct(worst.conversionFromPrevious)}` : '';
+
+  if (s.failureReasons.length) hbars($('reasons'), s.failureReasons.map(r => ({ label: r.title[0].toUpperCase() + r.title.slice(1), value: r.count })));
+  else $('reasons').replaceChildren(el('div', { class: 'sub', text: 'Отказов не было' }));
+
+  const max = Math.max(1, ...s.revenueByDay.map(d => d.revenueKopecks));
+  $('daily').replaceChildren(...s.revenueByDay.map(d => {
+    const bar = el('div'); bar.style.height = (d.revenueKopecks / max * 100) + '%';
+    const col = el('div', { class: 'col' }, [bar]);
+    const label = `${new Date(d.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}: ${rub(d.revenueKopecks)} · ${d.payments} оплат`;
+    col.addEventListener('mousemove', e => showTip(e, label));
+    col.addEventListener('mouseleave', hideTip);
+    return col;
+  }));
+  $('axis-from').textContent = from; $('axis-to').textContent = to;
+  $('daily-table').replaceChildren(el('tr', {}, [el('th', { text: 'День' }), el('th', { text: 'Выручка' })]),
+    ...s.revenueByDay.map(d => el('tr', {}, [el('td', { text: d.day }), el('td', { text: rub(d.revenueKopecks) })])));
+}
+
+document.querySelectorAll('.periods button').forEach(b => b.addEventListener('click', () => {
+  days = +b.dataset.days;
+  document.querySelectorAll('.periods button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  $('ai-text').textContent = '';
+  load();
+}));
+
+$('ai-btn').addEventListener('click', async () => {
+  const btn = $('ai-btn');
+  btn.disabled = true; btn.textContent = 'Думаю…';
+  try {
+    const r = await fetch(`/api/analytics/ai?days=${days}`, { method: 'POST' });
+    $('ai-text').textContent = r.status === 429 ? 'Слишком много запросов, подождите минуту.' : (await r.json()).text;
+  } catch { $('ai-text').textContent = 'Не удалось получить ответ.'; }
+  finally { btn.disabled = false; btn.textContent = 'Разобрать'; }
+});
+
+fetch('/api/product').then(r => r.json()).then(p => { $('product').textContent = p.title; document.title = `Продажи — ${p.title}`; $('test-badge').hidden = !p.isTestMode; });
+load();
+setInterval(load, 15000);
+</script>
+</body>
+</html>
