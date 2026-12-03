@@ -14,8 +14,8 @@
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/bot-buyer.jpg" width="100%" alt="Покупатель: карточка курса"><br><sub>Покупатель: карточка курса</sub></td>
-<td width="50%" align="center"><img src="docs/bot-seller.jpg" width="100%" alt="Продавец: сводка продаж"><br><sub>Продавец: сводка продаж</sub></td>
+<td width="50%" align="center"><img src="docs/screens/buyer.png" width="100%" alt="Покупатель: карточка курса"><br><sub>Покупатель: карточка курса</sub></td>
+<td width="50%" align="center"><img src="docs/screens/seller.png" width="100%" alt="Продавец: сводка продаж"><br><sub>Продавец: сводка продаж</sub></td>
 </tr>
 </table>
 

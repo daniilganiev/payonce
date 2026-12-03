@@ -14,8 +14,8 @@ It runs in Yandex Cloud Serverless Containers behind a Cloudflare relay, within 
 
 <table>
 <tr>
-<td width="50%" align="center"><img src="docs/bot-buyer.jpg" width="100%" alt="Buyer: product card"><br><sub>Buyer: product card</sub></td>
-<td width="50%" align="center"><img src="docs/bot-seller.jpg" width="100%" alt="Seller: sales summary"><br><sub>Seller: sales summary</sub></td>
+<td width="50%" align="center"><img src="docs/screens/buyer.png" width="100%" alt="Buyer: product card"><br><sub>Buyer: product card</sub></td>
+<td width="50%" align="center"><img src="docs/screens/seller.png" width="100%" alt="Seller: sales summary"><br><sub>Seller: sales summary</sub></td>
 </tr>
 </table>
 
