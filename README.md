@@ -38,9 +38,9 @@ It runs in Yandex Cloud Serverless Containers behind a Cloudflare relay, within 
 
 There is also a web dashboard at `http://localhost:5080` with the same numbers (off on public hosts, it has no login).
 
-![Web dashboard](docs/dashboard.png)
+![Web dashboard](docs/screens/dashboard.png)
 
-![Revenue chart sent by the bot](docs/revenue-chart.png)
+![Revenue chart sent by the bot](docs/screens/revenue-chart.png)
 
 ## How a payment flows
 
